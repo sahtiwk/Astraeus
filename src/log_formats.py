@@ -1,5 +1,7 @@
 """Format recognition and field extraction for common production log layouts."""
+import json
 import re
+from src.privacy import redact_json_record
 from datetime import datetime, timezone
 
 ACCESS = re.compile(
@@ -48,10 +50,17 @@ def json_fields(obj):
         }
         level = mapping.get(level, 'UNKNOWN')
     service = obj.get('service', obj.get('service_name', obj.get('name', '')))
-    message = obj.get('message', obj.get('msg', ''))
+    message = next((obj[key] for key in ('message', 'msg', 'event', 'body')
+                    if obj.get(key) is not None and str(obj[key]).strip()), '')
+    if isinstance(message, (dict, list)):
+        message = redact_json_record(json.dumps(message))
+    else:
+        message = str(message)
     error = obj.get('err', obj.get('error', obj.get('exc_text')))
     if isinstance(error, dict):
         error = error.get('stack') or error.get('message')
     if isinstance(error, str) and error and error != message:
-        message = f'{message}\n{error}'
+        message = f'{message}\n{error}' if message else error
+    if isinstance(service, (dict, list)):
+        service = ''
     return stamp, str(level).upper(), str(service or ''), str(message)

@@ -1,6 +1,6 @@
 # Deploy the public demo
 
-The public entry point is demo.py. Visitors can analyze three bundled samples,
+The existing Render deployment tracks codex/public-demo. The integrated development branch does not update that deployment automatically. The public entry point is demo.py. Visitors can analyze three bundled samples,
 inspect their incidents and export incident JSON. The image only packages demo
 dependencies and source. It requires no model, database, secret or volume.
 

@@ -10,7 +10,7 @@ CRITICAL_KEYWORDS = ['timeout', 'failed', 'traceback', 'connection refused', 'nu
 def detect_anomalies(events: Iterable[ParsedLogEvent], window_size: int = 50,
                      step_size: int = 25, score_threshold: int = 15,
                      source_id: str = '', max_gap_seconds: int = 60) -> list[AnomalyChunk]:
-    # step_size is retained for benchmark compatibility; overlapping windows are gone.
+    # step_size remains for benchmark compatibility. Evidence is emitted once.
     if min(window_size, step_size, score_threshold, max_gap_seconds) <= 0:
         raise ValueError('Detection parameters must be positive')
     groups = {}
@@ -30,7 +30,8 @@ def detect_anomalies(events: Iterable[ParsedLogEvent], window_size: int = 50,
         if not critical and score < score_threshold:
             return
         severity = 'HIGH' if critical or errors >= 3 else 'MEDIUM' if errors else 'LOW'
-        text = '\n'.join(f'[{e.level}] {e.service} {e.message}'.strip() for e in group)
+        text = '\n'.join(' '.join(filter(None, (f'[{e.level}]', e.host, e.service, e.message)))
+                         for e in group)
         identity = source_id + '\n' + '\n'.join(f'{e.record_id}:{e.timestamp}:{e.raw_line}' for e in group)
         chunks.append(AnomalyChunk(chunk_id=hashlib.sha256(identity.encode()).hexdigest(),
             start_ts=group[0].timestamp, end_ts=group[-1].timestamp, severity=severity,
@@ -55,7 +56,12 @@ def detect_anomalies(events: Iterable[ParsedLogEvent], window_size: int = 50,
                 span = (current - datetime.fromisoformat(group[0].timestamp)).total_seconds()
             except ValueError:
                 gap = span = max_gap_seconds + 1
-            if len(group) >= window_size or gap < 0 or gap > max_gap_seconds or span > max_gap_seconds:
+            # Slide incomplete HTTP candidates instead of discarding recent 5xx
+            # rows when the oldest row expires. Emit confirmed groups once.
+            if (is_access and len(group) < 3 and 0 <= gap <= max_gap_seconds
+                    and span > max_gap_seconds):
+                group.pop(0)
+            elif len(group) >= window_size or gap < 0 or gap > max_gap_seconds or span > max_gap_seconds:
                 finish(group)
                 group = groups[key] = []
         group.append(event)

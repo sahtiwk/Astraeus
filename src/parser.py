@@ -36,6 +36,9 @@ def _parse(line: str, number: int, source_id: str, format_hint: str) -> ParsedLo
             obj = json.loads(line)
             stamp, level, service, message = json_fields(obj)
             timestamp = normalize_timestamp(str(stamp))
+            if not message.strip():
+                message = '[Missing JSON message]'
+                warning = 'Missing JSON message or error detail'
         elif format_hint in ('auto', 'access') and (match := ACCESS.fullmatch(line)):
             kind = 'access'
             timestamp = normalize_timestamp(access_timestamp(match['time']))
@@ -76,7 +79,7 @@ def _parse(line: str, number: int, source_id: str, format_hint: str) -> ParsedLo
         if level not in LEVELS.split('|'):
             level = 'UNKNOWN'
             warning = warning or 'Missing or unsupported severity'
-    except (ValueError, TypeError, OverflowError, OSError):
+    except (ValueError, TypeError, OverflowError, OSError, RecursionError):
         timestamp, level, service, message = 'UNKNOWN', 'UNKNOWN', '', line
         warning = 'Invalid JSON or timestamp' if kind in ('jsonl','iso','hdfs') else 'Invalid log record'
     rid = hashlib.sha256(f'{source_id}:{number}:{line}'.encode()).hexdigest()[:20]

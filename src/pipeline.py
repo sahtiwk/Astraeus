@@ -5,7 +5,7 @@ from collections import Counter
 from pathlib import Path
 from src.parser import iter_log_events
 from src.anomaly import detect_anomalies
-from src.privacy import redact
+from src.privacy import HostAliases, redact, redact_json_record
 
 MAX_BYTES = 50 * 1024 * 1024
 MAX_EVENTS = 500000
@@ -29,6 +29,7 @@ def ingest(data: bytes, *, format_hint="auto", filename="", max_events=MAX_EVENT
     warnings=[]
     counts={'events':0, 'warnings':0, 'parsed':0, 'unparsed':0}
     formats = Counter()
+    aliases = HostAliases()
     def events():
         for event in iter_log_events(io.StringIO(text),source_id,format_hint):
             counts['events'] += 1
@@ -39,14 +40,15 @@ def ingest(data: bytes, *, format_hint="auto", filename="", max_events=MAX_EVENT
             parsed = event.timestamp != 'UNKNOWN'
             counts['parsed' if parsed else 'unparsed'] += 1
             formats[event.log_format] += 1
-            event.host = redact(event.host)
+            event.host = aliases.label(event.host)
             event.service = redact(event.service)
             if event.parse_warning:
                 counts['warnings'] += 1
                 if len(warnings)<20:
                     warnings.append(f'Line {event.line_number}: {event.parse_warning}')
             event.message=redact(event.message)
-            event.raw_line=redact(event.raw_line)
+            event.raw_line = (redact_json_record(event.raw_line) if event.log_format == 'jsonl'
+                              else redact(event.raw_line))
             if len(preview)<50:
                 preview.append(event.model_dump())
             yield event

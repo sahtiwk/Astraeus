@@ -8,7 +8,7 @@ from benchmark_rca_time import run_rca_time_benchmark
 
 def main():
     print("="*50)
-    print("   LOGSAGE (ASTRAEUS) PERFORMANCE BENCHMARK SUITE")
+    print("   ASTRAEUS PERFORMANCE BENCHMARK SUITE")
     print("="*50)
     
     test_dir = os.path.dirname(os.path.abspath(__file__))
@@ -17,13 +17,10 @@ def main():
     
     # 1. Data Generation
     print("\n[1/4] Generating Mock Data (100K logs)...")
-    if not os.path.exists(log_file) or not os.path.exists(truth_file):
-        import json
-        anomalies = generate_mock_logs(log_file, num_lines=100000)
-        with open(truth_file, 'w') as f:
-            json.dump(anomalies, f, indent=2)
-    else:
-        print(f"Using existing mock data: {log_file}")
+    import json
+    anomalies = generate_mock_logs(log_file, num_lines=100000)
+    with open(truth_file, 'w') as f:
+        json.dump(anomalies, f, indent=2)
         
     # 2. Throughput Benchmark
     print("\n[2/4] Running Throughput Benchmark...")

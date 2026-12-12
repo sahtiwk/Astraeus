@@ -1,6 +1,6 @@
 [project]
 name = "astraeus-local"
-version = "0.3.0rc1"
+version = "0.4.0.dev1"
 description = "Offline-first log investigation with local evidence-linked diagnosis"
 requires-python = ">=3.11,<3.14"
 dependencies = [

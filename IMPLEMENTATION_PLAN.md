@@ -30,8 +30,8 @@ before a compute-backed LoRA pilot. No new trained model is claimed.
       unseen-application/failure-family generalization, larger-model comparison.
 - [ ] Actual 8 GiB, Linux/macOS and full disconnected OS-level testing; only the
       available Windows ~16 GiB machine has been exercised.
-- [ ] Executed hosted CI, public tagged release, demo recording and Docker runtime.
-      CI configuration and local release artifact exist; nothing was published.
+- [x] Published the Windows RC1 and verified its Windows CI and public sample demo.
+- [ ] Record the walkthrough and validate the next build in hosted CI.
 
 These are validation/research/publication gates, not completed features. A working
 local student release does not establish production readiness or universal support.
@@ -50,3 +50,19 @@ and checksum. See WINDOWS_QUICKSTART.md for distribution and offline scope.
 Windows RC1 is published and its Windows CI passed. The separate sample demo
 is live. See [the next MVP implementation plan](docs/NEXT_MVP_PLAN.md) for
 format coverage, reviewed diagnosis evaluation and first-run improvements.
+
+## 0.4.0.dev1 — Phase 1, 2026-12-12
+
+- [x] Integrate the Windows and sample demo histories on codex/phase-1-correctness.
+- [x] Slide incomplete HTTP error windows without losing recent responses.
+- [x] Assign per-file IP host aliases before grouping.
+- [x] Expand redaction for credentials, IPv6, nested JSON and card-like numbers.
+- [x] Preserve alternative JSON bodies and flag missing messages.
+- [x] Regenerate the synthetic fixture pair and validate physical line ownership.
+- [x] Derive archive names from the project version and isolate historical RC1.
+- [x] Add regression coverage for the audit failures.
+
+The development build is local. The published RC1 and hosted sample remain
+separate. Legacy fixtures stay outside Git. Generate fresh pairs with
+tests/generate_mock_data.py or tests/verify_2298.py for the larger benchmark.
+Phase 2 starts with the investigation UI and optional dependency profiles.

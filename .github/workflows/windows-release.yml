@@ -1,7 +1,7 @@
 name: Windows release candidate
 on:
   push:
-    branches: [codex/windows-offline-mvp]
+    branches: [codex/windows-offline-mvp, codex/phase-1-correctness]
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,7 +21,7 @@ jobs:
           .venv/Scripts/python.exe scripts/package_release.py
       - uses: actions/upload-artifact@v4
         with:
-          name: astraeus-windows-x64-rc1
+          name: astraeus-windows-x64-${{ github.sha }}
           path: |
             dist/*.zip
             dist/*.sha256

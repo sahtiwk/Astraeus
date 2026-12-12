@@ -3,6 +3,8 @@
 Investigate local logs, group incidents, search local history and generate optional
 diagnostic hypotheses with a CPU model on your computer.
 
+Download the [published Windows RC1](https://github.com/sahtiwk/Astraeus/releases/tag/v0.3.0-rc1). This checkout is the 0.4.0.dev1 development build and includes changes since RC1.
+
 Extract the Windows release ZIP, double-click **Install Astraeus.cmd**, choose a
 setup profile, then double-click **Start Astraeus.cmd**. Python is installed
 privately during setup. Setup requires internet. Prepared analysis runs locally.

@@ -85,3 +85,11 @@ runtime/
 research/
 data/*.log
 data/projects/
+
+# Local benchmarks and legacy datasets with unverified redistribution terms
+/tests/test_2300_incidents.log
+/tests/ground_truth_2300.json
+/tests/input.json
+/tests/groundtruth.jsonl
+/tests/HDFS_2k.log
+/.cache/uv/

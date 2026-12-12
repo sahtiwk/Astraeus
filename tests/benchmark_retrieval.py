@@ -1,10 +1,8 @@
 import os
 import sys
 import json
-import uuid
 import tempfile
 import time
-from datetime import datetime
 
 # Add project root to sys.path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
@@ -12,6 +10,29 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')
 from src.parser import parse_log_text
 from src.anomaly import detect_anomalies
 from src.vector_store import VectorStore
+
+def validate_fixture(raw_text, ground_truth):
+    """Map physical lines to injected incidents, refusing stale label files."""
+    from tests.generate_mock_data import ANOMALY_SCENARIOS
+
+    scenarios = {s['type']: s['messages'] for s in ANOMALY_SCENARIOS}
+    lines = raw_text.splitlines()
+    owners = {}
+    previous = 0
+    for index, entry in enumerate(ground_truth):
+        start, end = entry['start_line'], entry['end_line']
+        if not (previous < start <= end <= len(lines)
+                and lines[start-1][:19] == entry['start_ts']
+                and lines[end-1][:19] == entry['end_ts']
+                and [line[20:] for line in lines[start-1:end]] == scenarios.get(entry['type'])):
+            raise ValueError(f'Stale benchmark fixture at incident {index+1}. Regenerate both files.')
+        owners.update(dict.fromkeys(range(start, end+1), index))
+        previous = end
+    if any(i not in owners and line[20:].startswith(('[ERROR]', '[FATAL]'))
+           for i, line in enumerate(lines, 1)):
+        raise ValueError('Missing benchmark labels. Regenerate both files.')
+    return owners
+
 
 def run_retrieval_benchmark(log_file: str, truth_file: str):
     print("--- Synthetic retrieval diagnostic (not held-out generalization accuracy) ---")
@@ -26,6 +47,7 @@ def run_retrieval_benchmark(log_file: str, truth_file: str):
     with open(truth_file, 'r', encoding='utf-8') as f:
         ground_truth = json.load(f)
         
+    owners = validate_fixture(raw_text, ground_truth)
     print("Parsing logs and detecting anomalies...")
     events = parse_log_text(raw_text)
     anomalies = detect_anomalies(events)
@@ -36,27 +58,15 @@ def run_retrieval_benchmark(log_file: str, truth_file: str):
     test_db_path = os.path.join(temp_dir, "chromadb_test")
     vs = VectorStore(db_path=test_db_path)
     
-    # Match detected anomalies to ground truth to get their "types"
-    def parse_time(ts_str):
-        return datetime.strptime(ts_str, '%Y-%m-%d %H:%M:%S')
-
+    # One detector group can cover multiple injections. Exclude every
+    # incident sharing any of their source lines from the retrieval score.
     anomaly_types = {}
     incident_groups = {}
     for anomaly in anomalies:
-        a_start = parse_time(anomaly.start_ts)
-        a_end = parse_time(anomaly.end_ts)
-        
-        assigned_type = "unknown"
-        for gt_id, gt in enumerate(ground_truth):
-            gt_start = parse_time(gt["start_ts"])
-            gt_end = parse_time(gt["end_ts"])
-            
-            if a_start <= gt_end and a_end >= gt_start:
-                assigned_type = gt["type"]
-                incident_groups[anomaly.chunk_id] = gt_id
-                break
-                
-        anomaly_types[anomaly.chunk_id] = assigned_type
+        groups = {owners[start] for start, _ in anomaly.evidence_ranges if start in owners}
+        types = {ground_truth[i]['type'] for i in groups}
+        incident_groups[anomaly.chunk_id] = groups
+        anomaly_types[anomaly.chunk_id] = next(iter(types)) if len(types) == 1 else 'unknown'
 
     print(f"Mapped anomalies to {len(set(anomaly_types.values()))} ground truth types.")
 
@@ -81,15 +91,16 @@ def run_retrieval_benchmark(log_file: str, truth_file: str):
             continue
             
         # We only evaluate if there is at least one other anomaly of the same type
-        same_type_count = len({incident_groups[k] for k, v in anomaly_types.items() if v == query_type})
-        if same_type_count <= 1:
+        own = incident_groups[anomaly.chunk_id]
+        if not any(v == query_type and own.isdisjoint(incident_groups[k])
+                   for k, v in anomaly_types.items()):
             continue
             
         total_queries += 1
         
         try:
             # Query Top-4 since the query itself might be returned as Top 1
-            excluded = [cid for cid, group in incident_groups.items() if group == incident_groups[anomaly.chunk_id]]
+            excluded = [cid for cid, group in incident_groups.items() if group & own]
             results = vs.query_similar_anomalies(anomaly.chunk_text, limit=3, exclude_ids=excluded)
             
             # Remove the query anomaly itself
