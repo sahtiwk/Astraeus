@@ -72,3 +72,16 @@ tests/ground_truth.json
 .vscode/
 *.swp
 *.swo
+# Local model artifacts and report database
+models/
+*.gguf
+data/*.sqlite3*
+review-original-hashes.json
+
+# Local installation and evaluation runtime
+runtime/
+.bootstrap/
+.python/
+research/
+data/*.log
+data/projects/

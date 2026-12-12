@@ -1,65 +1,30 @@
-# Astraeus - Log Analysis & Anomaly Detection Agent
+# Astraeus for Windows
 
-Astraeus (LogSage) is an intelligent, high-performance log analysis tool. It parses raw log files, detects anomalies using a sliding-window heuristic approach, retrieves similar historical incidents using semantic search, and generates expert-level Root Cause Analysis (RCA) reports using Google Gemini.
+Investigate local logs, group incidents, search local history and generate optional
+diagnostic hypotheses with a CPU model on your computer.
 
-## 🚀 Performance Benchmarks
-Astraeus has been rigorously benchmarked on datasets exceeding **100,000+ logs**:
-- **Ingestion & Parsing Throughput:** ~250,000+ logs/second
-- **Semantic Indexing:** 2,298 incidents indexed locally in ~30 seconds
-- **Retrieval Accuracy:** 97.78% Top-3 Semantic Hit Rate (using Semantic Noise Reduction)
-- **RCA Speedup:** Accelerates incident investigation times by >99% compared to manual stack trace analysis.
+Extract the Windows release ZIP, double-click **Install Astraeus.cmd**, choose a
+setup profile, then double-click **Start Astraeus.cmd**. Python is installed
+privately during setup. Setup requires internet. Prepared analysis runs locally.
 
-## 🌟 Features
+Read [Windows quick start](WINDOWS_QUICKSTART.md) for setup, data locations,
+offline operation, troubleshooting and current device requirements.
 
-- **Upload & Parse:** Drag-and-drop log files directly into the Streamlit UI. Extracts timestamps, log levels, and messages (including multiline tracebacks).
-- **Blazing Fast Anomaly Detection:** Automatically flags critical periods in logs based on severity weighting, error bursts, and keyword detection.
-- **Local Semantic Indexing:** Semantically indexes anomalous logs into a completely local ChromaDB instance utilizing HuggingFace `sentence-transformers`. Zero API bottlenecks.
-- **AI Root Cause Analysis:** Uses the Google Gemini API to analyze anomalous logs and historical incidents, providing a structured JSON-based report that includes:
-  - High-level Summary
-  - Confidence & Severity
-  - Affected Components
-  - Root Cause Evidence
-  - Actionable Recommendations
+The application supports file/folder import, incident filters and timelines,
+source evidence, per-project history, persistent diagnosis jobs, cancellation,
+restart handling, and JSON/Markdown report export. Models are optional.
 
-## 🛠 Prerequisites
+See [validation](VALIDATION.md), [architecture](docs/ARCHITECTURE.md),
+[model evaluation](docs/MODEL_CARD.md), and [compatibility](docs/COMPATIBILITY.md).
+Reports are diagnostic hypotheses. Verify suggested causes against the evidence.
 
-- Python 3.11+ (or Docker)
-- A free Google Gemini API Key from [Google AI Studio](https://aistudio.google.com/) for the RCA generator.
+## Development
 
-## 💻 Local Setup
+Use Python 3.11-3.13 and uv 0.13.8:
 
-1. **Clone the repository** (or navigate to the project directory).
-2. **Set up your environment:**
-   Rename `.env.example` to `.env` and insert your Gemini API Key:
-   ```env
-   GEMINI_API_KEY=your_api_key_here
-   ```
-3. **Install dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
-4. **Run the application:**
-   ```bash
-   streamlit run app.py
-   ```
-   *Note: If you don't use a `.env` file, you can also enter your API key directly in the app's sidebar configuration.*
+    uv sync --frozen --python 3.11
+    uv run python -m pytest -q
+    uv run python scripts/package_release.py
 
-## 🐳 Docker Deployment
-
-Astraeus is production-ready and Dockerized for immediate deployment.
-
-1. Ensure Docker and Docker Compose are installed.
-2. Provide your API key in the `.env` file.
-3. Run the application:
-   ```bash
-   docker-compose up --build
-   ```
-4. Access the web interface at `http://localhost:8501`.
-
-## 🏗 Architecture & Tech Stack
-
-- **Frontend:** Streamlit
-- **Log Parsing / Rules Engine:** Python, Pydantic, Pandas
-- **Embeddings & Vector Store:** HuggingFace `sentence-transformers` (`all-MiniLM-L6-v2`), ChromaDB (Local SQLite)
-- **LLM RCA Engine:** Google Gemini `gemini-2.5-flash` with Structured Output (JSON Schema)
-- **Testing & Benchmarking:** Pytest, custom synthetic log generators, and throughput evaluators.
+The public sample demo is at https://astraeus-demo.onrender.com.
+The Windows release candidate is unsigned and requires a full-folder extraction.

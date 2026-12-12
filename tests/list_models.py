@@ -1,9 +1,7 @@
-import os
-from google import genai
-from dotenv import load_dotenv
+"""List cached local embedding model directories without contacting any provider."""
+from pathlib import Path
 
-load_dotenv()
-client = genai.Client()
-for m in client.models.list():
-    if "embed" in m.name.lower():
-        print(m.name)
+if __name__ == "__main__":
+    root = Path.home() / ".cache" / "huggingface" / "hub"
+    for path in sorted(root.glob("models--*")):
+        print(path.name)

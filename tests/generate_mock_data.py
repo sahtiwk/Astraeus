@@ -39,56 +39,65 @@ ANOMALY_SCENARIOS = [
     }
 ]
 
-def generate_log_line(timestamp, level=None, service=None, message=None):
+def generate_log_line(timestamp, level=None, service=None, message=None, rng=None):
+    rng = rng or random
     if level is None:
-        level = random.choices(LOG_LEVELS, weights=[0.7, 0.2, 0.1])[0]
+        level = rng.choices(LOG_LEVELS, weights=[0.7, 0.2, 0.1])[0]
     if service is None:
-        service = random.choice(SERVICES)
+        service = rng.choice(SERVICES)
     if message is None:
-        message = random.choice(NORMAL_MESSAGES)
-        
-    # Format: YYYY-MM-DD HH:MM:SS [LEVEL] service-name Message
+        message = rng.choice(NORMAL_MESSAGES)
+    
     return f"{timestamp.strftime('%Y-%m-%d %H:%M:%S')} [{level}] {service} {message}"
 
-def generate_mock_logs(output_file: str, num_lines: int = 100000, anomaly_frequency: int = 5000):
+def generate_mock_logs(output_file: str, num_lines: int = 100000, anomaly_frequency: int = 5000, seed: int = 42):
     """Generates synthetic logs and saves them to a file."""
-    os.makedirs(os.path.dirname(output_file), exist_ok=True)
+    if num_lines < 0 or anomaly_frequency <= 0:
+        raise ValueError("Invalid generator parameters")
+    rng = random.Random(seed)
+    os.makedirs(os.path.dirname(output_file) or ".", exist_ok=True)
     
     current_time = datetime(2026, 1, 1, 0, 0, 0)
     
     ground_truth_anomalies = []
     
-    with open(output_file, 'w') as f:
+    actual_line = 0
+    with open(output_file, 'w', encoding='utf-8') as f:
         for i in range(1, num_lines + 1):
             if i % anomaly_frequency == 0:
-                scenario = random.choice(ANOMALY_SCENARIOS)
+                scenario = rng.choice(ANOMALY_SCENARIOS)
                 start_ts = current_time.strftime('%Y-%m-%d %H:%M:%S')
                 
+                start_line = actual_line + 1
                 # Inject a cluster of errors (an anomaly window)
                 for msg in scenario["messages"]:
-                    current_time += timedelta(milliseconds=random.randint(10, 500))
+                    current_time += timedelta(milliseconds=rng.randint(10, 500))
                     # Extract level and service from predefined msg
                     parts = msg.split(" ", 2)
                     level = parts[0].strip("[]")
                     service = parts[1]
                     text = parts[2]
                     
-                    line = generate_log_line(current_time, level, service, text)
+                    line = generate_log_line(current_time, level, service, text, rng=rng)
                     f.write(line + "\n")
+                    actual_line += 1
+                    if actual_line == start_line:
+                        start_ts = current_time.strftime("%Y-%m-%d %H:%M:%S")
                     
                 end_ts = current_time.strftime('%Y-%m-%d %H:%M:%S')
                 ground_truth_anomalies.append({
-                    "start_line": i,
-                    "end_line": i + len(scenario["messages"]) - 1,
+                    "start_line": start_line,
+                    "end_line": actual_line,
                     "type": scenario["type"],
                     "start_ts": start_ts,
                     "end_ts": end_ts
                 })
             else:
-                line = generate_log_line(current_time)
+                line = generate_log_line(current_time, rng=rng)
                 f.write(line + "\n")
+                actual_line += 1
                 
-            current_time += timedelta(milliseconds=random.randint(100, 1000))
+            current_time += timedelta(milliseconds=rng.randint(100, 1000))
             
     return ground_truth_anomalies
 

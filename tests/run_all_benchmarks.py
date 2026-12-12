@@ -1,8 +1,5 @@
 import os
 import sys
-from dotenv import load_dotenv
-
-load_dotenv()
 
 from generate_mock_data import generate_mock_logs
 from benchmark_throughput import run_throughput_benchmark
@@ -37,7 +34,7 @@ def main():
     retrieval_results = run_retrieval_benchmark(log_file, truth_file)
     
     # 4. RCA Time Benchmark
-    print("\n[4/4] Running RCA Time Simulator Benchmark...")
+    print("\n[4/4] Running Local RCA Latency Benchmark...")
     rca_results = run_rca_time_benchmark(log_file)
     
     print("\n" + "="*50)
@@ -56,24 +53,22 @@ def main():
     if retrieval_results:
         print("\n## 2. Top-3 Retrieval Accuracy")
         if retrieval_results.get("status") == "skipped":
-            print("- Status: Skipped (Missing API Key)")
+            print("- Status: Skipped (Local RCA benchmark not enabled)")
         else:
             print(f"- Total Test Queries: {retrieval_results['total_queries']}")
             print(f"- Successful Top-3 Hits: {retrieval_results['correct_top3']}")
             print(f"- Accuracy: {retrieval_results['top_3_accuracy']:.2f}%")
             
     if rca_results:
-        print("\n## 3. RCA Investigation Time")
+        print("\n## 3. Local RCA Generation Latency")
         if rca_results.get("status") == "skipped":
-            print("- Status: Skipped (Missing API Key)")
+            print("- Status: Skipped (Local RCA benchmark not enabled)")
         elif rca_results.get("status") == "no_anomalies":
             print("- Status: Skipped (No anomalies found)")
         elif rca_results.get("status") == "failed":
             print("- Status: Failed to generate RCA")
         else:
-            print(f"- Manual Baseline Assumption: {rca_results['manual_baseline_s']}s")
             print(f"- AI Generation Time: {rca_results['ai_rca_time_s']:.2f}s")
-            print(f"- Investigation Time Reduced By: {rca_results['reduction_percentage']:.2f}%")
             
     print("\n" + "="*50)
 

@@ -14,7 +14,7 @@ from src.anomaly import detect_anomalies
 from src.vector_store import VectorStore
 
 def run_retrieval_benchmark(log_file: str, truth_file: str):
-    print("--- Running Retrieval Accuracy Benchmark ---")
+    print("--- Synthetic retrieval diagnostic (not held-out generalization accuracy) ---")
     
     if not os.path.exists(log_file) or not os.path.exists(truth_file):
         print("Error: Missing mock data files. Run generate_mock_data.py first.")
@@ -41,17 +41,19 @@ def run_retrieval_benchmark(log_file: str, truth_file: str):
         return datetime.strptime(ts_str, '%Y-%m-%d %H:%M:%S')
 
     anomaly_types = {}
+    incident_groups = {}
     for anomaly in anomalies:
         a_start = parse_time(anomaly.start_ts)
         a_end = parse_time(anomaly.end_ts)
         
         assigned_type = "unknown"
-        for gt in ground_truth:
+        for gt_id, gt in enumerate(ground_truth):
             gt_start = parse_time(gt["start_ts"])
             gt_end = parse_time(gt["end_ts"])
             
             if a_start <= gt_end and a_end >= gt_start:
                 assigned_type = gt["type"]
+                incident_groups[anomaly.chunk_id] = gt_id
                 break
                 
         anomaly_types[anomaly.chunk_id] = assigned_type
@@ -60,7 +62,9 @@ def run_retrieval_benchmark(log_file: str, truth_file: str):
 
     print("Indexing anomalies into local Vector Store...")
     start_time = time.time()
-    vs.index_anomaly_chunks(anomalies)
+    index_result = vs.index_anomaly_chunks(anomalies)
+    if index_result.failed:
+        raise RuntimeError(f"Indexing failed for {len(index_result.failed)} chunks; benchmark invalid")
     index_time = time.time() - start_time
     print(f"Indexing completed in {index_time:.2f} seconds.")
     
@@ -77,7 +81,7 @@ def run_retrieval_benchmark(log_file: str, truth_file: str):
             continue
             
         # We only evaluate if there is at least one other anomaly of the same type
-        same_type_count = sum(1 for v in anomaly_types.values() if v == query_type)
+        same_type_count = len({incident_groups[k] for k, v in anomaly_types.items() if v == query_type})
         if same_type_count <= 1:
             continue
             
@@ -85,7 +89,8 @@ def run_retrieval_benchmark(log_file: str, truth_file: str):
         
         try:
             # Query Top-4 since the query itself might be returned as Top 1
-            results = vs.query_similar_anomalies(anomaly.chunk_text, limit=4)
+            excluded = [cid for cid, group in incident_groups.items() if group == incident_groups[anomaly.chunk_id]]
+            results = vs.query_similar_anomalies(anomaly.chunk_text, limit=3, exclude_ids=excluded)
             
             # Remove the query anomaly itself
             filtered_results = [r for r in results if r.chunk_id != anomaly.chunk_id]

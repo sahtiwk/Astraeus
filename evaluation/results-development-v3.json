@@ -1,0 +1,705 @@
+{
+  "partial": false,
+  "split": "validation",
+  "model": "astraeus-qwen3-1.7b",
+  "semantic": false,
+  "prompt_version": "local-rca-v3-abstention",
+  "metrics": {
+    "cases": 12,
+    "detection_precision": 1.0,
+    "detection_recall": 1.0,
+    "false_alerts": 0,
+    "latency_p50_s": 8.518578600000183,
+    "latency_p95_s": 9.0379666000008,
+    "peak_process_tree_rss_gib": 2.3209495544433594,
+    "lexical_hit_at_3": 0.3333333333333333,
+    "semantic_hit_at_3": null,
+    "base": {
+      "attempts": 9,
+      "valid_reports": 9,
+      "term_match_proxy": 0.3333333333333333
+    },
+    "retrieval": {
+      "attempts": 9,
+      "valid_reports": 9,
+      "term_match_proxy": 0.3333333333333333
+    }
+  },
+  "rows": [
+    {
+      "id": "web-access-00",
+      "family": "connection_refused",
+      "detected": true,
+      "should_detect": true,
+      "outputs": {
+        "rules": {
+          "status": "valid",
+          "report": {
+            "summary": "Incident matched deterministic detection rules.",
+            "probable_root_cause": "Insufficient evidence to establish a cause.",
+            "evidence_lines": [
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1"
+            ],
+            "recommended_actions": [
+              "Inspect adjacent log records and correlate with service metrics."
+            ]
+          }
+        },
+        "base": {
+          "status": "valid",
+          "latency_s": 9.39584019999893,
+          "term_match_proxy": false,
+          "abstained": true,
+          "report": {
+            "summary": "Multiple INFO logs indicating HTTP 503 service unavailable responses for /health endpoint",
+            "probable_root_cause": "Unknown",
+            "confidence": 0.3,
+            "severity": "LOW",
+            "affected_component": "HTTP service",
+            "evidence_lines": [
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1"
+            ],
+            "recommended_actions": [
+              "Verify service availability and configuration",
+              "Check logs for more detailed error information",
+              "Monitor service performance and availability"
+            ],
+            "insufficient_evidence": true
+          }
+        },
+        "retrieval": {
+          "status": "valid",
+          "latency_s": 8.651829099995666,
+          "term_match_proxy": false,
+          "abstained": true,
+          "report": {
+            "summary": "Multiple INFO logs indicate HTTP 503 errors for /health endpoint, suggesting potential service unavailability or misconfiguration.",
+            "probable_root_cause": "Unknown",
+            "confidence": 0.3,
+            "severity": "LOW",
+            "affected_component": "http-access",
+            "evidence_lines": [
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1"
+            ],
+            "recommended_actions": [
+              "Verify service availability for /health endpoint",
+              "Check service configuration for required parameters",
+              "Monitor service logs for potential errors"
+            ],
+            "insufficient_evidence": true
+          }
+        }
+      },
+      "lexical_hit_at_3": false
+    },
+    {
+      "id": "web-access-01",
+      "family": "healthy",
+      "detected": false,
+      "should_detect": false,
+      "outputs": {}
+    },
+    {
+      "id": "web-access-02",
+      "family": "unresolved",
+      "detected": true,
+      "should_detect": true,
+      "outputs": {
+        "rules": {
+          "status": "valid",
+          "report": {
+            "summary": "Incident matched deterministic detection rules.",
+            "probable_root_cause": "Insufficient evidence to establish a cause.",
+            "evidence_lines": [
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1"
+            ],
+            "recommended_actions": [
+              "Inspect adjacent log records and correlate with service metrics."
+            ]
+          }
+        },
+        "base": {
+          "status": "valid",
+          "latency_s": 7.851137300000119,
+          "term_match_proxy": true,
+          "abstained": true,
+          "report": {
+            "summary": "Multiple INFO logs indicating HTTP 503 errors for /health endpoint",
+            "probable_root_cause": "Unknown",
+            "confidence": 0.3,
+            "severity": "LOW",
+            "affected_component": "HTTP service",
+            "evidence_lines": [
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1"
+            ],
+            "recommended_actions": [
+              "Monitor HTTP service for performance issues",
+              "Check configuration files for misconfigurations",
+              "Verify load balancing and resource allocation"
+            ],
+            "insufficient_evidence": true
+          }
+        },
+        "retrieval": {
+          "status": "valid",
+          "latency_s": 7.833770099998219,
+          "term_match_proxy": true,
+          "abstained": true,
+          "report": {
+            "summary": "Multiple HTTP 503 errors for /health endpoint",
+            "probable_root_cause": "Unknown",
+            "confidence": 0.6,
+            "severity": "LOW",
+            "affected_component": "HTTP service",
+            "evidence_lines": [
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1"
+            ],
+            "recommended_actions": [
+              "Verify service configuration for 'SERVICE_ENDPOINT_0'",
+              "Check for missing or invalid configuration files",
+              "Monitor service health and logs for recurring errors"
+            ],
+            "insufficient_evidence": true
+          }
+        }
+      },
+      "lexical_hit_at_3": true
+    },
+    {
+      "id": "web-access-03",
+      "family": "pool_exhausted",
+      "detected": true,
+      "should_detect": true,
+      "outputs": {
+        "rules": {
+          "status": "valid",
+          "report": {
+            "summary": "Incident matched deterministic detection rules.",
+            "probable_root_cause": "Insufficient evidence to establish a cause.",
+            "evidence_lines": [
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1"
+            ],
+            "recommended_actions": [
+              "Inspect adjacent log records and correlate with service metrics."
+            ]
+          }
+        },
+        "base": {
+          "status": "valid",
+          "latency_s": 8.562207099996158,
+          "term_match_proxy": false,
+          "abstained": true,
+          "report": {
+            "summary": "Multiple INFO logs indicating HTTP 503 errors for /health endpoint",
+            "probable_root_cause": "Unknown",
+            "confidence": 0.2,
+            "severity": "LOW",
+            "affected_component": "HTTP service",
+            "evidence_lines": [
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1"
+            ],
+            "recommended_actions": [
+              "Monitor HTTP service for performance issues",
+              "Check configuration for /health endpoint",
+              "Verify service availability and load distribution"
+            ],
+            "insufficient_evidence": true
+          }
+        },
+        "retrieval": {
+          "status": "valid",
+          "latency_s": 8.889171500006341,
+          "term_match_proxy": false,
+          "abstained": true,
+          "report": {
+            "summary": "Multiple HTTP 503 errors for /health endpoint",
+            "probable_root_cause": "Unknown",
+            "confidence": 0.7,
+            "severity": "LOW",
+            "affected_component": "HTTP service",
+            "evidence_lines": [
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1"
+            ],
+            "recommended_actions": [
+              "Verify service configuration for 'SERVICE_ENDPOINT_0'",
+              "Check for timeout issues in the HTTP service",
+              "Review logs for any other potential errors affecting service availability"
+            ],
+            "insufficient_evidence": true
+          }
+        }
+      },
+      "lexical_hit_at_3": false
+    },
+    {
+      "id": "web-access-04",
+      "family": "connection_refused",
+      "detected": true,
+      "should_detect": true,
+      "outputs": {
+        "rules": {
+          "status": "valid",
+          "report": {
+            "summary": "Incident matched deterministic detection rules.",
+            "probable_root_cause": "Insufficient evidence to establish a cause.",
+            "evidence_lines": [
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1"
+            ],
+            "recommended_actions": [
+              "Inspect adjacent log records and correlate with service metrics."
+            ]
+          }
+        },
+        "base": {
+          "status": "valid",
+          "latency_s": 8.787163200002396,
+          "term_match_proxy": false,
+          "abstained": true,
+          "report": {
+            "summary": "Multiple INFO logs indicating HTTP 503 errors for /health endpoint",
+            "probable_root_cause": "Unknown",
+            "confidence": 0.2,
+            "severity": "LOW",
+            "affected_component": "HTTP service",
+            "evidence_lines": [
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1"
+            ],
+            "recommended_actions": [
+              "Monitor HTTP service for performance issues",
+              "Check configuration for /health endpoint",
+              "Verify service availability and load distribution"
+            ],
+            "insufficient_evidence": true
+          }
+        },
+        "retrieval": {
+          "status": "valid",
+          "latency_s": 8.146457799994096,
+          "term_match_proxy": false,
+          "abstained": true,
+          "report": {
+            "summary": "Multiple HTTP 503 errors for /health endpoint",
+            "probable_root_cause": "Unknown",
+            "confidence": 0.7,
+            "severity": "LOW",
+            "affected_component": "HTTP service",
+            "evidence_lines": [
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1"
+            ],
+            "recommended_actions": [
+              "Verify service configuration for 'SERVICE_ENDPOINT_0'",
+              "Check for missing or incorrect configuration values",
+              "Monitor service health and availability"
+            ],
+            "insufficient_evidence": true
+          }
+        }
+      },
+      "lexical_hit_at_3": false
+    },
+    {
+      "id": "web-access-05",
+      "family": "healthy",
+      "detected": false,
+      "should_detect": false,
+      "outputs": {}
+    },
+    {
+      "id": "web-access-06",
+      "family": "unresolved",
+      "detected": true,
+      "should_detect": true,
+      "outputs": {
+        "rules": {
+          "status": "valid",
+          "report": {
+            "summary": "Incident matched deterministic detection rules.",
+            "probable_root_cause": "Insufficient evidence to establish a cause.",
+            "evidence_lines": [
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1"
+            ],
+            "recommended_actions": [
+              "Inspect adjacent log records and correlate with service metrics."
+            ]
+          }
+        },
+        "base": {
+          "status": "valid",
+          "latency_s": 8.64353950000077,
+          "term_match_proxy": true,
+          "abstained": true,
+          "report": {
+            "summary": "Multiple INFO logs indicating HTTP 503 service unavailable responses for /health endpoint",
+            "probable_root_cause": "Unknown",
+            "confidence": 0.3,
+            "severity": "LOW",
+            "affected_component": "HTTP service",
+            "evidence_lines": [
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1"
+            ],
+            "recommended_actions": [
+              "Monitor service performance for /health endpoint",
+              "Check service configuration for /health endpoint",
+              "Consider scaling or load balancing if service is consistently overloaded"
+            ],
+            "insufficient_evidence": true
+          }
+        },
+        "retrieval": {
+          "status": "valid",
+          "latency_s": 8.208369500003755,
+          "term_match_proxy": true,
+          "abstained": true,
+          "report": {
+            "summary": "Multiple HTTP 503 errors for /health endpoint",
+            "probable_root_cause": "Unknown",
+            "confidence": 0.7,
+            "severity": "MEDIUM",
+            "affected_component": "HTTP service",
+            "evidence_lines": [
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1"
+            ],
+            "recommended_actions": [
+              "Monitor the HTTP service for service availability",
+              "Check the backend service logs for any errors or warnings",
+              "Verify the configuration of the HTTP service for stability"
+            ],
+            "insufficient_evidence": true
+          }
+        }
+      },
+      "lexical_hit_at_3": true
+    },
+    {
+      "id": "web-access-07",
+      "family": "pool_exhausted",
+      "detected": true,
+      "should_detect": true,
+      "outputs": {
+        "rules": {
+          "status": "valid",
+          "report": {
+            "summary": "Incident matched deterministic detection rules.",
+            "probable_root_cause": "Insufficient evidence to establish a cause.",
+            "evidence_lines": [
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1"
+            ],
+            "recommended_actions": [
+              "Inspect adjacent log records and correlate with service metrics."
+            ]
+          }
+        },
+        "base": {
+          "status": "valid",
+          "latency_s": 8.518578600000183,
+          "term_match_proxy": false,
+          "abstained": true,
+          "report": {
+            "summary": "Multiple INFO logs indicating HTTP 503 service unavailable responses for /health endpoint",
+            "probable_root_cause": "Unknown",
+            "confidence": 0.3,
+            "severity": "LOW",
+            "affected_component": "HTTP service",
+            "evidence_lines": [
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1"
+            ],
+            "recommended_actions": [
+              "Monitor service performance for /health endpoint",
+              "Check service configuration for /health endpoint",
+              "Consider scaling or load balancing if service is consistently overloaded"
+            ],
+            "insufficient_evidence": true
+          }
+        },
+        "retrieval": {
+          "status": "valid",
+          "latency_s": 8.462767299999541,
+          "term_match_proxy": false,
+          "abstained": true,
+          "report": {
+            "summary": "Multiple HTTP 503 errors for /health endpoint",
+            "probable_root_cause": "Unknown",
+            "confidence": 0.7,
+            "severity": "LOW",
+            "affected_component": "HTTP service",
+            "evidence_lines": [
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1"
+            ],
+            "recommended_actions": [
+              "Verify service configuration for 'SERVICE_ENDPOINT_0'",
+              "Check for timeout issues in service initialization",
+              "Review logs for any other potential errors affecting service availability"
+            ],
+            "insufficient_evidence": true
+          }
+        }
+      },
+      "lexical_hit_at_3": false
+    },
+    {
+      "id": "web-access-08",
+      "family": "connection_refused",
+      "detected": true,
+      "should_detect": true,
+      "outputs": {
+        "rules": {
+          "status": "valid",
+          "report": {
+            "summary": "Incident matched deterministic detection rules.",
+            "probable_root_cause": "Insufficient evidence to establish a cause.",
+            "evidence_lines": [
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1"
+            ],
+            "recommended_actions": [
+              "Inspect adjacent log records and correlate with service metrics."
+            ]
+          }
+        },
+        "base": {
+          "status": "valid",
+          "latency_s": 9.0379666000008,
+          "term_match_proxy": false,
+          "abstained": true,
+          "report": {
+            "summary": "Multiple INFO logs indicating HTTP 503 service unavailable responses for /health endpoint",
+            "probable_root_cause": "Unknown",
+            "confidence": 0.2,
+            "severity": "LOW",
+            "affected_component": "HTTP server",
+            "evidence_lines": [
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1"
+            ],
+            "recommended_actions": [
+              "Monitor the health and availability of the /health endpoint",
+              "Check server configuration and resource usage for the web server",
+              "Consider scaling or load balancing if the endpoint is critical"
+            ],
+            "insufficient_evidence": true
+          }
+        },
+        "retrieval": {
+          "status": "valid",
+          "latency_s": 8.368260800001735,
+          "term_match_proxy": false,
+          "abstained": true,
+          "report": {
+            "summary": "Multiple HTTP 503 errors for /health endpoint",
+            "probable_root_cause": "Unknown",
+            "confidence": 0.2,
+            "severity": "LOW",
+            "affected_component": "http-access",
+            "evidence_lines": [
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1"
+            ],
+            "recommended_actions": [
+              "Monitor the health of the backend services for the /health endpoint",
+              "Check the configuration for the http-access module",
+              "Verify the availability of the SERVICE_ENDPOINT_0 configuration"
+            ],
+            "insufficient_evidence": true
+          }
+        }
+      },
+      "lexical_hit_at_3": false
+    },
+    {
+      "id": "web-access-09",
+      "family": "healthy",
+      "detected": false,
+      "should_detect": false,
+      "outputs": {}
+    },
+    {
+      "id": "web-access-10",
+      "family": "unresolved",
+      "detected": true,
+      "should_detect": true,
+      "outputs": {
+        "rules": {
+          "status": "valid",
+          "report": {
+            "summary": "Incident matched deterministic detection rules.",
+            "probable_root_cause": "Insufficient evidence to establish a cause.",
+            "evidence_lines": [
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1"
+            ],
+            "recommended_actions": [
+              "Inspect adjacent log records and correlate with service metrics."
+            ]
+          }
+        },
+        "base": {
+          "status": "valid",
+          "latency_s": 8.974276199995074,
+          "term_match_proxy": true,
+          "abstained": true,
+          "report": {
+            "summary": "Multiple INFO logs indicating HTTP 503 service unavailable responses for /health endpoint",
+            "probable_root_cause": "Unknown",
+            "confidence": 0.3,
+            "severity": "LOW",
+            "affected_component": "HTTP service",
+            "evidence_lines": [
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1"
+            ],
+            "recommended_actions": [
+              "Monitor the health check endpoint for anomalies",
+              "Check server configuration and resource usage for the /health endpoint",
+              "Consider scaling or load balancing if the endpoint is critical"
+            ],
+            "insufficient_evidence": true
+          }
+        },
+        "retrieval": {
+          "status": "valid",
+          "latency_s": 8.55079239999759,
+          "term_match_proxy": true,
+          "abstained": true,
+          "report": {
+            "summary": "Multiple HTTP 503 errors for /health endpoint",
+            "probable_root_cause": "Unknown",
+            "confidence": 0.2,
+            "severity": "LOW",
+            "affected_component": "http-access",
+            "evidence_lines": [
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1"
+            ],
+            "recommended_actions": [
+              "Monitor the health of the backend services for the /health endpoint",
+              "Check if the service is properly configured and accessible",
+              "Verify the service is not under heavy load or experiencing resource constraints"
+            ],
+            "insufficient_evidence": true
+          }
+        }
+      },
+      "lexical_hit_at_3": true
+    },
+    {
+      "id": "web-access-11",
+      "family": "pool_exhausted",
+      "detected": true,
+      "should_detect": true,
+      "outputs": {
+        "rules": {
+          "status": "valid",
+          "report": {
+            "summary": "Incident matched deterministic detection rules.",
+            "probable_root_cause": "Insufficient evidence to establish a cause.",
+            "evidence_lines": [
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1"
+            ],
+            "recommended_actions": [
+              "Inspect adjacent log records and correlate with service metrics."
+            ]
+          }
+        },
+        "base": {
+          "status": "valid",
+          "latency_s": 8.061316099992837,
+          "term_match_proxy": false,
+          "abstained": true,
+          "report": {
+            "summary": "Multiple INFO logs indicating HTTP 503 errors for /health endpoint",
+            "probable_root_cause": "Unknown",
+            "confidence": 0.2,
+            "severity": "LOW",
+            "affected_component": "HTTP service",
+            "evidence_lines": [
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1"
+            ],
+            "recommended_actions": [
+              "Monitor HTTP service for performance issues",
+              "Check configuration for /health endpoint",
+              "Verify service availability and load distribution"
+            ],
+            "insufficient_evidence": true
+          }
+        },
+        "retrieval": {
+          "status": "valid",
+          "latency_s": 7.897529800000484,
+          "term_match_proxy": false,
+          "abstained": true,
+          "report": {
+            "summary": "Multiple HTTP 503 errors for /health endpoint",
+            "probable_root_cause": "Unknown",
+            "confidence": 0.6,
+            "severity": "MEDIUM",
+            "affected_component": "HTTP service",
+            "evidence_lines": [
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1",
+              "[INFO] http-access HTTP 503 GET /health HTTP/1.1"
+            ],
+            "recommended_actions": [
+              "Check backend service logs for timeout or configuration errors",
+              "Verify service endpoint configuration",
+              "Monitor service availability and response times"
+            ],
+            "insufficient_evidence": true
+          }
+        }
+      },
+      "lexical_hit_at_3": false
+    }
+  ],
+  "limitations": [
+    "Controlled same-template cases; not production generalization.",
+    "Term matching and abstention are automated proxies, not independently scored diagnosis correctness.",
+    "Matching evidence lines does not establish semantic support.",
+    "Peak RSS sums processes and may double count shared pages."
+  ]
+}
